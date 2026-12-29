@@ -52,7 +52,7 @@ func Query(conn net.Conn, query string, runes []rune, _ bool, exact bool, _ uint
 
 		if query != "" {
 			score, pos, start := common.FuzzyScore(runes, v.Path, exact, slab)
-			entry.Score = score
+			entry.Score = applyScoreRules(score, v.Path)
 			entry.Fuzzyinfo = &pb.QueryResponse_Item_FuzzyInfo{
 				Start:     start,
 				Field:     "text",

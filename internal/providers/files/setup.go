@@ -48,6 +48,7 @@ type Config struct {
 	WatchBuffer    int              `koanf:"watch_buffer" desc:"time in millisecnds elephant will gather changed paths before processing them" default:"2000"`
 	WatchDirs      []string         `koanf:"watch_dirs" desc:"watch these dirs, even if watch = false" default:"[]"`
 	Watch          bool             `koanf:"watch" desc:"watch indexed directories" default:"false"`
+	ScoreRules     []ScoreRule      `koanf:"score_rules" desc:"adjust fuzzy scores for paths matching a regexp. applied in order: score = score*multiply + add. multiply 0 means 1. only applies to non-empty queries" default:""`
 }
 
 func Setup() {
@@ -121,6 +122,8 @@ func LoadConfig() {
 	}
 
 	common.LoadConfig(Name, config)
+
+	scoreRules = compileScoreRules(config.ScoreRules)
 }
 
 func index() {
