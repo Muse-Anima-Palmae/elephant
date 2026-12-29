@@ -32,6 +32,7 @@ type ElephantConfig struct {
 	TerminalCmd            string              `koanf:"terminal_cmd" desc:"command used to open cmds with terminal" default:"<autodetect>"`
 	OverloadLocalEnv       bool                `koanf:"overload_local_env" desc:"overloads the local env" default:"false"`
 	IgnoredProviders       []string            `koanf:"ignored_providers" desc:"providers to ignore" default:"<empty>"`
+	ProviderScoreOffsets   map[string]int32    `koanf:"provider_score_offsets" desc:"per-provider score offset added before cross-provider sorting, e.g. { desktopapplications = 300 } to rank apps above files" default:"<empty>"`
 	GitOnDemand            bool                `koanf:"git_on_demand" desc:"sets up git repositories on first query instead of on start" default:"true"`
 	BeforeLoad             []Command           `koanf:"before_load" desc:"commands to run before starting to load the providers" default:""`
 }

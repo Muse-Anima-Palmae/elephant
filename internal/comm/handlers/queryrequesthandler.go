@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/abenz1267/elephant/v2/internal/providers"
+	"github.com/abenz1267/elephant/v2/pkg/common"
 	"github.com/abenz1267/elephant/v2/pkg/common/history"
 	"github.com/abenz1267/elephant/v2/pkg/pb/pb"
 	"github.com/junegunn/fzf/src/algo"
@@ -177,6 +178,8 @@ func (h *QueryRequest) Handle(format uint8, cid uint32, conn net.Conn, data []by
 		return
 	}
 
+	applyProviderScoreOffsets(entries, req.Query)
+
 	slices.SortFunc(entries, sortEntries)
 
 	if len(entries) == 0 {
@@ -244,6 +247,28 @@ func (h *QueryRequest) Handle(format uint8, cid uint32, conn net.Conn, data []by
 	writeStatus(QueryDone, conn)
 
 	slog.Info("providers", "p", strings.Join(req.Providers, ","), "results", len(entries), "time", time.Since(start))
+}
+
+// applyProviderScoreOffsets adds the configured per-provider offset
+// (elephant.toml: provider_score_offsets) to each entry's score before
+// cross-provider sorting. Empty queries are skipped: providers encode
+// plain ordering (recency, pins) in huge scores there, and an offset
+// must not disturb that.
+func applyProviderScoreOffsets(entries []*pb.QueryResponse_Item, query string) {
+	if query == "" {
+		return
+	}
+
+	cfg := common.GetElephantConfig()
+	if cfg == nil || len(cfg.ProviderScoreOffsets) == 0 {
+		return
+	}
+
+	for _, e := range entries {
+		if off, ok := cfg.ProviderScoreOffsets[e.Provider]; ok {
+			e.Score += off
+		}
+	}
 }
 
 func sortEntries(a *pb.QueryResponse_Item, b *pb.QueryResponse_Item) int {
