@@ -39,6 +39,15 @@ pattern = '/$'
 add = -30
 ```
 
+#### Basename bonus
+
+The full path fuzzy match cannot distinguish "query matches the file
+name" from "query matches a parent directory": every file under a
+matching directory ties. `basename_weight` (default `1`) therefore
+adds the fuzzy score of the basename alone, times the weight, on top
+of the full path score before `score_rules` apply. Set it to `0` to
+disable, or e.g. `0.5` for a weaker effect.
+
 #### Requirements
 
 - `fd`

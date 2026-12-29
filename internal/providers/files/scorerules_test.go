@@ -90,3 +90,39 @@ func TestApplyScoreRulesClamps(t *testing.T) {
 		t.Errorf("lower clamp: got %d, want %d", got, math.MinInt32)
 	}
 }
+
+func TestBasenameOf(t *testing.T) {
+	cases := map[string]string{
+		"/home/user/dotfiles/dotfiles.code-workspace": "dotfiles.code-workspace",
+		"/home/user/dotfiles/":                        "dotfiles",
+		"/home/user/dotfiles":                         "dotfiles",
+		"file.txt":                                    "file.txt",
+	}
+	for path, want := range cases {
+		if got := basenameOf(path); got != want {
+			t.Errorf("basenameOf(%q) = %q, want %q", path, got, want)
+		}
+	}
+}
+
+func TestApplyBasenameBonus(t *testing.T) {
+	if got := applyBasenameBonus(197, 218, 1); got != 415 {
+		t.Errorf("weight 1: got %d, want 415", got)
+	}
+
+	if got := applyBasenameBonus(197, 218, 0.5); got != 306 {
+		t.Errorf("weight 0.5: got %d, want 306", got)
+	}
+
+	if got := applyBasenameBonus(197, 218, 0); got != 197 {
+		t.Errorf("weight 0 disables: got %d, want 197", got)
+	}
+
+	if got := applyBasenameBonus(197, 0, 1); got != 197 {
+		t.Errorf("no basename match: got %d, want 197", got)
+	}
+
+	if got := applyBasenameBonus(197, -10, 1); got != 197 {
+		t.Errorf("negative basename score: got %d, want 197", got)
+	}
+}

@@ -4,6 +4,7 @@ import (
 	"log/slog"
 	"math"
 	"regexp"
+	"strings"
 )
 
 // ScoreRule adjusts the fuzzy score of paths matching Pattern.
@@ -69,6 +70,38 @@ func compileScoreRules(rules []ScoreRule) []compiledScoreRule {
 	}
 
 	return compiled
+}
+
+// basenameOf returns the last path segment, ignoring a trailing
+// slash for directories.
+func basenameOf(path string) string {
+	trimmed := strings.TrimSuffix(path, "/")
+	if i := strings.LastIndex(trimmed, "/"); i >= 0 {
+		return trimmed[i+1:]
+	}
+
+	return trimmed
+}
+
+// applyBasenameBonus adds weight*basenameScore to score. The full
+// path fuzzy match alone cannot distinguish "query matches the file
+// name" from "query matches a parent directory": fzf scores the
+// first good alignment in the path, so every file under a matching
+// directory ties. Scoring the basename separately and adding it
+// breaks that tie in favour of name matches. A non-positive
+// basename score (no match, or a match too weak to score) and a
+// non-positive weight add nothing; weight 0 disables the bonus.
+func applyBasenameBonus(score, basenameScore int32, weight float64) int32 {
+	if weight <= 0 || basenameScore <= 0 {
+		return score
+	}
+
+	adjusted := float64(score) + weight*float64(basenameScore)
+	if adjusted > math.MaxInt32 {
+		return math.MaxInt32
+	}
+
+	return int32(math.Round(adjusted))
 }
 
 // applyScoreRules returns the adjusted score for path. It is only

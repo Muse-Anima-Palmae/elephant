@@ -49,6 +49,7 @@ type Config struct {
 	WatchDirs      []string         `koanf:"watch_dirs" desc:"watch these dirs, even if watch = false" default:"[]"`
 	Watch          bool             `koanf:"watch" desc:"watch indexed directories" default:"false"`
 	ScoreRules     []ScoreRule      `koanf:"score_rules" desc:"adjust fuzzy scores for paths matching a regexp. applied in order: score = score*multiply + add. multiply 0 means 1. only applies to non-empty queries" default:""`
+	BasenameWeight float64          `koanf:"basename_weight" desc:"weight of the separate basename fuzzy score added on top of the full path score, so file name matches outrank parent directory matches. 0 disables" default:"1"`
 }
 
 func Setup() {
@@ -115,10 +116,11 @@ func LoadConfig() {
 			Icon:     "folder",
 			MinScore: 20,
 		},
-		SearchDirs:  []string{},
-		WatchBuffer: 2000,
-		Watch:       false,
-		FdFlags:     []string{"--ignore-vcs", "--type", "file", "--type", "directory"},
+		SearchDirs:     []string{},
+		WatchBuffer:    2000,
+		Watch:          false,
+		BasenameWeight: 1,
+		FdFlags:        []string{"--ignore-vcs", "--type", "file", "--type", "directory"},
 	}
 
 	common.LoadConfig(Name, config)
